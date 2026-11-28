@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>だんじょんぼんず ネズミー大王討伐(旧版)</title>
+<link rel="stylesheet" href="css/arpg.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+<div id="fairyBars"></div>
+<div id="minionBars"></div>
+<div id="floaters"></div>
+<div id="hoverName" hidden></div>
+<canvas id="automap" class="m1"></canvas>
+
+<div id="targetBar" hidden><div class="tname"></div><div class="tbar"><div class="tfill"></div></div><div class="tmods"></div></div>
+<div id="bossBar" hidden></div>
+<div id="speech"></div>
+<div id="banner"><div id="bannerMain"></div><div id="bannerSub"></div></div>
+<div id="msgs"></div>
+
+<div id="hud" hidden>
+  <div class="orb" id="hpOrb" title="タップでまたたびの実"><div class="fill" id="hpFill"></div><div class="gloss"></div><span id="hpTxt"></span><b class="orbCnt" id="hpCnt"></b></div>
+  <div id="hudMid">
+    <div id="buffs"></div>
+    <div id="hudRow">
+      <div class="pots">
+        <button id="potH" class="potb" title="またたびの実: 生命回復(Q)"><span class="pot potH"></span><i>Q</i><b>0</b></button>
+        <button id="potM" class="potb" title="にぼし: マナ回復(W)"><span class="pot potM"></span><i>W</i><b>0</b></button>
+        <button id="potB" class="potb" title="またたびの粉: ごろにゃん強化(E)"><span class="pot potB"></span><i>E</i><b>0</b></button>
+        <button id="potS" class="potb" title="帰り鈴: 街角へ帰る(R)"><span class="pot potS"></span><i>R</i><b>0</b></button>
+      </div>
+      <div id="hotbar"></div>
+      <div class="hbtns">
+        <button id="hbChar" title="能力値(C)">能力<br><small>C</small></button>
+        <button id="hbInv" title="持ち物(I)">持物<br><small>I</small></button>
+        <button id="hbSkill" title="技(T)">技<br><small>T</small></button>
+        <button id="hbFairy" title="仲間(F)">仲間<br><small>F</small></button>
+        <button id="hbMap" title="地図(Tab)">地図<br><small>Tab</small></button>
+        <button id="hbMenu" title="メニュー(Esc)">≡</button>
+      </div>
+    </div>
+    <div id="xpbar"><div id="xpFill"></div><span id="xpTxt"></span></div>
+  </div>
+  <div class="orb" id="mpOrb" title="タップでにぼし"><div class="fill" id="mpFill"></div><div class="gloss"></div><span id="mpTxt"></span><b class="orbCnt" id="mpCnt"></b></div>
+</div>
+
+<div id="panelL" class="panel" hidden></div>
+<div id="panelR" class="panel" hidden></div>
+<div id="tip" hidden></div>
+<div id="actSheet" hidden><div id="actTip"></div><div id="actBtns"></div></div>
+
+<div id="title">
+  <div class="tbox">
+    <div class="t1">だんじょんぼんず</div>
+    <div class="t2">ネズミー大王討伐</div>
+    <div class="t3">〜 にゃんこヒーロー、下水道へ 〜</div>
+    <p class="story">下水道の奥から、ネズミー大王の軍団がせまってくる。<br>さらわれた仲間を助け、大王を退治せよ！</p>
+    <div id="classSel"></div>
+    <button id="btnHelpT">操作説明</button>
+    <div id="loading" class="small">キャラクターを読み込み中……</div>
+    <div class="small">見下ろし型アクションRPG ・ セーブは職業ごと ・ ライダーはワンちゃんを仲間にすると解放</div>
+  </div>
+</div>
+
+<div id="dead" hidden>
+  <div class="dbox">
+    <div class="d1">やられたニャ……</div>
+    <div class="d2">逃げる途中で所持金の一割を落としてしまう</div>
+    <button id="btnRespawn">街角で目をさます</button>
+  </div>
+</div>
+
+<div id="dialog" hidden>
+  <div class="dlgbox">
+    <div id="dlgTitle"></div>
+    <div id="dlgBody"></div>
+    <button id="dlgClose">閉じる</button>
+  </div>
+</div>
+
+<div id="menu" hidden>
+  <div class="mbox">
+    <div class="mt">メニュー</div>
+    <button id="mResume">ゲームに戻る</button>
+    <button id="mSave">セーブ</button>
+    <label><input type="checkbox" id="mBgm"> BGM</label><input type="range" id="mBgmVol" min="0" max="100">
+    <label><input type="checkbox" id="mSfx"> 効果音</label><input type="range" id="mSfxVol" min="0" max="100">
+    <button id="mHelp">操作説明</button>
+    <button id="mErr">エラー記録</button>
+    <button id="mTitle">セーブしてタイトルへ</button>
+  </div>
+</div>
+
+<div id="help" hidden>
+  <div class="hbox">
+    <div class="mt">操作説明</div>
+    <table>
+      <tr><td>左クリック</td><td>移動(押しっぱなしで追いかける) / 敵を攻撃 / 物を調べる・拾う・話す</td></tr>
+      <tr><td>Shift + 左クリック</td><td>その場で攻撃(動かない)</td></tr>
+      <tr><td>右クリック</td><td>「右」に割り当てた技(はじめは 強打)</td></tr>
+      <tr><td>1 〜 5</td><td>割り当てた技(マウスの方向・場所へ)。押しっぱなしでくり返す</td></tr>
+      <tr><td>Q / W / E</td><td>またたびの実(生命回復) / にぼし(マナ回復) / またたびの粉(45秒「ごろにゃん」強化)</td></tr>
+      <tr><td>R</td><td>帰り鈴(街角への帰り道を開く。通れば同じ場所へ戻れる)</td></tr>
+      <tr><td>C / I / T / F</td><td>能力値 / 持ち物 / 技 / 仲間</td></tr>
+      <tr><td>Tab</td><td>地図(小 → 大 → なし)</td></tr>
+      <tr><td>マウスホイール</td><td>拡大・縮小</td></tr>
+      <tr><td>Space / Esc</td><td>窓を閉じる / メニュー</td></tr>
+    </table>
+    <div class="small">
+      ・レベルが上がると能力値 +5・技 +1。能力値(C)と技(T)の画面で割り振る。<br>
+      ・お金と薬は踏めば拾う。装備は名前(地面の札)をクリック。<br>
+      ・装備の色: 白=普通 / <span class="r1">青=魔法</span> / <span class="r2">黄=レア</span> / <span class="r3">金=ユニーク</span>。<br>
+      ・街角: 土管のミケばあ(アイテム)・ドラム缶のガンテツ親分(武具・運試し)・長老猫ふくじい(全回復と助言)・犬小屋のノラ吉(預かり屋)・ねこの抜け道(ワープ)。<br>
+      ・下水道の8つの区画の最下層にボスがいる。倒すと奥への抜け穴が開き、次の区画へ進める。<br>
+      ・各区画の第2層には牢番のネズミと、檻に捕まったにゃんこ・ワンちゃんがいる。助けた仲間は剣士4匹・ライダー3匹・罠師2匹まで連れて行ける(F)。<br>
+      ・ライダー: ワンちゃんを仲間にすると遊べる。右クリックのランス突撃で群れをつらぬく。<br>
+      ・罠師: 右クリックで落とし穴を掘る。ふつうのネズミは落ちたらおしまい。チーズのおとりでおびき寄せると効果ばつぐん。罠は「気力」で強くなる。<br>
+      ・セーブは職業ごと。タイトル画面で職業を選んで続きから/はじめから。
+    </div>
+    <button id="helpClose">閉じる</button>
+  </div>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/SkeletonUtils.js"></script>
+<script src="js/arpg/models.js"></script>
+<script src="js/bgm.js"></script>
+<script src="js/arpg/sfx.js"></script>
+<script src="js/arpg/data.js"></script>
+<script src="js/arpg/items.js"></script>
+<script src="js/arpg/mapgen.js"></script>
+<script src="js/arpg/render.js"></script>
+<script src="js/arpg/ui.js"></script>
+<script src="js/arpg/game.js"></script>
+</body>
+</html>

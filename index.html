@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>だんじょんぼんず ばいおはざーど 〜黒百合館の悪夢〜</title>
+<link rel="stylesheet" href="css/bio.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="vignette"></div>
+<div id="lowHp"></div>
+<div id="hurtFlash"></div>
+<div id="floaters"></div>
+<div id="cross" hidden></div>
+
+<div id="cineTop" class="cineBar"></div><div id="cineBot" class="cineBar"></div>
+<div id="cineCap" hidden></div>
+<div id="fbOverlay"></div>
+<div id="subtitle"></div>
+<div id="endMark">END</div>
+<div id="flashW"></div>
+<div id="cineSkip" hidden>クリック / Space でスキップ</div>
+<div id="roomName"></div>
+<div id="timer" hidden></div>
+<div id="bossBar" hidden><div id="bossName"></div><div class="bb"><div id="bossFill"></div></div></div>
+<div id="msgs"></div>
+<div id="prompt" hidden></div>
+<div id="grabBar" hidden><span>ふりほどけ!</span><div class="gb"><div id="grabFill"></div></div></div>
+
+<div id="hud" hidden>
+  <div id="mpBar" hidden><div id="mpFill"></div><span id="mpTxt"></span></div>
+  <div id="skillBar" hidden></div>
+  <div id="condBox">
+    <canvas id="ecg" width="180" height="56"></canvas>
+    <div id="condTxt" class="cond fine">良好</div>
+  </div>
+  <div id="wBox">
+    <div id="wIcon"></div>
+    <div class="wcol">
+      <div id="wName"></div>
+      <div id="wAmmo"></div>
+      <div class="wr"><div id="wReload"></div></div>
+      <div id="wSlots"></div>
+    </div>
+  </div>
+  <div id="healBox" title="回復(4 / Q)"><div id="healIcon"></div><div id="healCnt"></div><kbd>4</kbd></div>
+</div>
+
+<!-- スマホの操作 -->
+<div id="touchUI" hidden>
+  <div id="stickL" class="stick"><div class="knob"></div></div>
+  <div id="stickR" class="stick"><div class="knob"></div><span>狙う / 撃つ</span></div>
+  <div class="tbtns tl">
+    <button id="tInv">持物</button><button id="tMap">地図</button><button id="tMenu">≡</button>
+  </div>
+  <div class="tbtns tr">
+    <button id="tFire" class="big">撃</button><button id="tReload">装填</button><button id="tKnife">刀</button>
+    <button id="tRoll">避</button><button id="tUse">調</button><button id="tHeal">回</button><button id="tSwap">換</button>
+  </div>
+</div>
+
+<!-- 持ち物 -->
+<div id="inv" class="win" hidden>
+  <div class="wtitle">持ち物 <span id="invHp"></span></div>
+  <div class="invMain">
+    <div id="invGrid"></div>
+    <div class="invSide">
+      <div id="invInfo"></div>
+      <div id="invActs"></div>
+    </div>
+  </div>
+  <div id="invDream"></div>
+  <div class="invFilesWrap">ファイル: <span id="invFiles"></span></div>
+  <div class="hint">数字キー/クリックで選ぶ ・ I / Esc で閉じる</div>
+</div>
+
+<!-- アイテムボックス -->
+<div id="box" class="win" hidden>
+  <div class="wtitle">アイテムボックス</div>
+  <div class="boxMain">
+    <div><div class="sub">持ち物(クリックで預ける)</div><div id="boxInv"></div></div>
+    <div><div class="sub">ボックス(クリックで取り出す)</div><div id="boxList"></div></div>
+  </div>
+  <div class="hint">どのセーフルームのボックスも中身はつながっている ・ Esc で閉じる</div>
+</div>
+
+<div id="mapWrap" hidden><canvas id="mapCv"></canvas></div>
+
+<div id="fileWin" class="win" hidden>
+  <div class="wtitle" id="fileTitle"></div>
+  <div id="fileBody"></div>
+  <button id="fileClose">閉じる</button>
+</div>
+
+<div id="confirm" class="win small" hidden>
+  <div id="cfText"></div>
+  <div class="cfBtns"><button id="cfYes">はい</button><button id="cfNo">いいえ</button></div>
+</div>
+
+<div id="menu" class="win small" hidden>
+  <div class="wtitle">メニュー</div>
+  <button id="mResume">ゲームに戻る</button>
+  <label><input type="checkbox" id="mBgm"> BGM</label><input type="range" id="mBgmVol" min="0" max="100">
+  <label class="wide"><input type="checkbox" id="mDark"> スロー・ダークな音楽(曲を遅く低く + 暗いうなり)</label>
+  <label><input type="checkbox" id="mSfx"> 効果音</label><input type="range" id="mSfxVol" min="0" max="100">
+  <button id="mHelp">操作説明</button>
+  <button id="mErr">エラー記録</button>
+  <button id="mTitle">タイトルへ(記録していない分は失われる)</button>
+</div>
+
+<div id="help" class="win" hidden>
+  <div class="wtitle">操作説明</div>
+  <table>
+    <tr><td>W A S D / 矢印</td><td>移動(Shift で走る)</td></tr>
+    <tr><td>マウス</td><td>狙う方向</td></tr>
+    <tr><td>右クリック(押しっぱなし)</td><td>構える。レーザーが出て、じっとしているほど狙いが安定し、ヘッドショットが出やすい</td></tr>
+    <tr><td>左クリック</td><td>撃つ(押しっぱなしで連射)</td></tr>
+    <tr><td>R</td><td>リロード(弾が切れると自動で)</td></tr>
+    <tr><td>F</td><td>ナイフ(弾を使わない)</td></tr>
+    <tr><td>Space</td><td>回避(すばやく転がる。一瞬だけ無敵)</td></tr>
+    <tr><td>E</td><td>調べる・拾う・扉の鍵をあける・記録する</td></tr>
+    <tr><td>4 / Q</td><td>回復(ちょうどよいハーブなどを自動で使う。画面右下の回復の枠をクリックしても使える)</td></tr>
+    <tr><td>1 / 2 / 3 ・ ホイール</td><td>ハンドガン / ショットガン / マグナム に持ちかえ</td></tr>
+    <tr><td>5〜9</td><td>(夢から帰ったあと)ネクロマンサーの術。照準のほうへ。気力を使う</td></tr>
+    <tr><td>I</td><td>持ち物(ハーブの調合・ファイルを読む)</td></tr>
+    <tr><td>Tab</td><td>地図</td></tr>
+    <tr><td>Esc</td><td>メニュー</td></tr>
+  </table>
+  <div class="small">
+    ・ゾンビにつかまれたら、キーやクリックを連打してふりほどく。<br>
+    ・弾は限られている。ナイフや回避で節約しよう。逃げるのも立派な作戦。<br>
+    ・持ち物は10枠。ハーブは1枠に5つ、救急スプレーは3つまで重ねて持てる。あまった物はセーフルームのアイテムボックスへ。<br>
+    ・記録はタイプライターで。インクリボンを1つ使う。セーフルームに敵は入ってこない。<br>
+    ・緑ハーブ+緑ハーブ、緑ハーブ+赤ハーブで調合すると回復量が増える。<br>
+    ・地図(Tab)で、赤い部屋はまだアイテムが残っている部屋。
+  </div>
+  <button id="helpClose">閉じる</button>
+</div>
+
+<div id="talk" hidden><div id="talkName"></div><div id="talkText"></div><div class="hint">クリック / Space で次へ</div></div>
+<div id="fader" hidden></div>
+
+<div id="title">
+  <div class="tbox">
+    <div class="t0">だんじょんぼんず</div>
+    <div class="t1">ばいおはざーど</div>
+    <div class="t3">〜 黒百合館の悪夢 〜</div>
+    <div id="titleBtns"></div>
+    <button id="btnHelpT" class="sub">操作説明</button>
+    <div id="loading" class="small">キャラクターを読み込み中……</div>
+    <div class="small">見下ろし型サバイバルホラー・ガンアクション ・ PCはマウス+キーボード / スマホは画面の2本スティック</div>
+    <div class="small"><a href="nezumi.html">旧版(ネズミー大王討伐)はこちら</a></div>
+  </div>
+</div>
+
+<div id="dead" hidden>
+  <div class="dbox">
+    <div class="d1">GAME OVER</div>
+    <div class="d2" id="deadCause"></div>
+    <button id="deadLoad">記録から再開</button>
+    <button id="deadNew">はじめから</button>
+    <button id="deadTitle">タイトルへ</button>
+  </div>
+</div>
+
+<div id="ending" hidden>
+  <div class="ebox">
+    <div class="e1">脱出成功</div>
+    <div class="e2">ヘリは夜明けの空へ飛び立った。<br>眼下で黒百合館が炎に包まれていく――。</div>
+    <table id="endStats"></table>
+    <div class="rank">ランク <span id="endRank"></span></div>
+    <button id="endTitle">タイトルへ</button>
+  </div>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/SkeletonUtils.js"></script>
+<script src="js/arpg/models.js"></script>
+<script src="js/bgm.js"></script>
+<script src="js/bio/sfx.js"></script>
+<script src="js/arpg/mapgen.js"></script>
+<script src="js/bio/data.js"></script>
+<script src="js/bio/render.js"></script>
+<script src="js/bio/ui.js"></script>
+<script src="js/bio/necro.js"></script>
+<script src="js/bio/ending.js"></script>
+<script src="js/bio/game.js"></script>
+</body>
+</html>

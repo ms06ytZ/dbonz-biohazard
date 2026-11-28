@@ -1,0 +1,21 @@
+# GitHub Pages に上げるのは、遊ぶのに必要なファイルだけ(許可リスト)
+/*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/index.html
+!/dream.html
+!/nezumi.html
+!/css/
+/css/*
+!/css/bio.css
+!/css/dream.css
+!/css/arpg.css
+!/lib/
+!/js/
+/js/*
+!/js/bgm.js
+!/js/bio/
+!/js/dream/
+!/js/arpg/
+# 音楽(mp3)は上げない。曲がなくても無音で遊べる
